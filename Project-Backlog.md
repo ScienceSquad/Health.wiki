@@ -11,7 +11,7 @@ Several health-related applications exist for mobile devices, however a majority
 ###Functional
 
 - **User Interface:** As a user, I would like to
-    - [ ] know how healthy I was during one day of activity on a overall level.
+    - [ ] know how healthy I was during one day of activity on an overall level.
     - [ ] add my health-related information in a swift, intuitive manner.
     - [ ] integrate the app with other services on the phone, on the Internet, or other devices. (time permitting)
     - [ ] be able to access the different tracking with ease. 
