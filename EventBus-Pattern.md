@@ -46,6 +46,7 @@ which allows listening to any `BridgeActivity.CreateEvent` events from **any** s
 
 _Note: this lambda may be executed asynchronously, concurrently, or both, unless manually specified to the underlying bus architecture (which is not advised)._
 _Note: the event itself knows its class type through `getClass()` and bundles the object source as `.source`, while the object sink is the object that received the event (essentially, you)._
+_Note: using the `Module`'s version of this method allows the `Module` to manage the lifecycle of the `Subscription` and automatically `unsubscribe()` and deallocate it, when the `Module` deallocates. This is not always useful, though, because you may wish to listen to a certain event transiently._
 
 ## Unsubscribe
 When the `Event` sink is no longer needed (i.e. you no longer need to listen to the event type), you should unsubscribe by one of the two methods here:
