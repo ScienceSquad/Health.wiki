@@ -45,7 +45,9 @@ Subscription sub = this.eventBus().subscribe(BridgeActivity.CreateEvent.class, n
 which allows listening to any `BridgeActivity.CreateEvent` events from **any** source, since there was no specified source object (instead, we passed `null`). Upon an event being filtered down, the action given is invoked with the event passed as the parameter. The `Subscription` returned must be referenced strongly by the object, otherwise it will be automatically unsubscribed and deallocated, meaning, the `Event` sink will no longer run.
 
 _Note: this lambda may be executed asynchronously, concurrently, or both, unless manually specified to the underlying bus architecture (which is not advised)._
+
 _Note: the event itself knows its class type through `getClass()` and bundles the object source as `.source`, while the object sink is the object that received the event (essentially, you)._
+
 _Note: using the `Module`'s version of this method allows the `Module` to manage the lifecycle of the `Subscription` and automatically `unsubscribe()` and deallocate it, when the `Module` deallocates. This is not always useful, though, because you may wish to listen to a certain event transiently._
 
 ## Unsubscribe
