@@ -6,31 +6,65 @@ The heart of the `EventBus` is the *Publisher-Subscriber* or *Source-Sink* event
 + unsubscribe(<Subscription>) -> Void
 ```
 
+## Define
+
+To define an `Event` subclass, the following import statements must be first added to the file:
+```java
+import com.sciencesquad.health.health.events.Event;
+import com.sciencesquad.health.health.events.Event.EventType;
+```
+
+The "subclass" is in reality just an interface that conforms to another interface, `Event`. At runtime, code will be generated to create a value class interpretation of this interface which can be used below. The definition is as simple as adding:
+```java
+@Immutable @EventType
+public interface AppTrimMemory extends Event {
+	int level();
+}
+```
+
+This interface will usually be nested within the class that will be sending it. Also, note that the interface name does **not** end in "Event". This is because in code, you've already specified that it `extends Event`, so at runtime, the name of the generated class will be suffixed with `Event` automatically. This is done to decrease verbosity.
+
+The parameters that the `Event` encodes don't need to be marked with an access modifier, but do need to be written as method prototypes (which is simply adding the `()` before the `;`). In addition, the rare case that an Event may want to provide a default value, interfaces cannot be used. 
+
+Instead of the `interface` syntax, the `abstract class` syntax is also valid, like so:
+```java
+@Immutable @EventType
+public static abstract class AppTrimMemory implements Event {
+	public abstract int level();
+}
+```
+
+With this syntactic style, you may specify default values:
+```java
+@Immutable @EventType
+public static abstract class AppTrimMemory implements Event {
+	@Default public int level() { return 0; }
+}
+```
+
+The same code is used to create the `interface`-style and the `abstract class`-style `AppTrimMemoryEvent`. In the case of the latter, however, the `level` property need not be included, as a default implementation backs it up. **Use the `abstract class` syntax format sparingly, as for the case of `Event`s, it will be rare to need default properties.**
+
+_**Note:** Any two `Event` subclasses may not share the same name **AND** be in the same package together. This is due to code generation conflicts with annotations._
+
 ## Publish
 
 To send an `Event` to any possible sinks, you must first construct an `Event`:
 ```java
-Event event = Event.build(BridgeApplication.TrimMemoryEvent.class, this)
-	.assign("level", 20);
+Event event = AppTrimMemoryEvent.from(this)
+	.level(20)
 	.create();
 ```
-The `Event.build()` method internally invokes `new Event.Builder(...)` with the supplied arguments. The builder pattern is used to provide a generic `Event` builder which works for any subclasses via dynamic runtime reflection. The two mandatory parameters are the `eventClass` and the `Event` source (which in this case, should be you, the object calling this method).
-
-Using the `assign()` flow, any **public and non-static** member fields (aka variables) can be assigned to, *as long as the property string matches the variable name exactly.* That is to say, if your `Event` subclass had a field `public String name`, you would assign the value by invoking `assign("name", "Bob")`.
-_Note: Invoking `assign("name", 42)` will result in a `RuntimeException` as the expected type was `String`, but you passed an `int` which auto-boxes to `Integer` -- which is **not** a `String`.
+The builder pattern is used to provide a generic `Event` builder which works for any subclasses via compile-time class generation. The `Event` source is a mandatory parameter which must be supplied (which in this case, should be you, the object calling this method).
 
 Once any fields required by the `Event` subclass are assigned, invoking `create()` on the builder will result in the Event. To now publish this event, it's as simple as calling `this.eventBus().publish(event)`. Alternatively, both building the `Event` and publishing it may be done in one step like so:
 ```java
-this.eventBus().publish(Event
-	.build(BridgeApplication.TrimMemoryEvent.class, this)
-	.assign("level", 20);
-	.create());
+this.eventBus().publish(AppTrimMemoryEvent.from(this).level(20).create());
 ```
 
 The following combination of publishing to the `EventBus` after delaying and executing the lambda on the main thread can simulate (very vaguely) user interaction events:
 ```java
 new Handler(getMainLooper()).postDelayed(() -> {
-	this.eventBus().publish(Event.build(BridgeActivity.CreateEvent.class, this).create());
+	this.eventBus().publish(AppTrimMemoryEvent.from(this).level(20).create());
 }, 3 * 1000L /* 3 sec */);
 ```
 This technique should only be used for debugging purposes, and the second parameter is encoded as milliseconds, so do not forget to multiply by `1000L` to both typecast and use human-readable seconds values like `3`.
@@ -38,11 +72,11 @@ This technique should only be used for debugging purposes, and the second parame
 ## Subscribe
 To create an `Event` sink, the `subscribe()` method can be used like so:
 ```java
-Subscription sub = this.eventBus().subscribe(BridgeActivity.CreateEvent.class, null, event -> {
+Subscription sub = this.eventBus().subscribe(AppTrimMemoryEvent.class, null, event -> {
 	Log.i(TAG, "Event: " + event);
 });
 ```
-which allows listening to any `BridgeActivity.CreateEvent` events from **any** source, since there was no specified source object (instead, we passed `null`). Upon an event being filtered down, the action given is invoked with the event passed as the parameter. The `Subscription` returned must be referenced strongly by the object, otherwise it will be automatically unsubscribed and deallocated, meaning, the `Event` sink will no longer run.
+which allows listening to any `AppTrimMemoryEvent` events from **any** source, since there was no specified source object (instead, we passed `null`). Upon an event being filtered down, the action given is invoked with the event passed as the parameter. The `Subscription` returned must be referenced strongly by the object, otherwise it will be automatically unsubscribed and deallocated, meaning, the `Event` sink will no longer run.
 
 _**Note:** this lambda may be executed asynchronously, concurrently, or both, unless manually specified to the underlying bus architecture (which is not advised)._
 
