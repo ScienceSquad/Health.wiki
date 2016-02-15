@@ -11,6 +11,3 @@
     * Really comprehensive tutorials and framework list! Check it out.
 * [Modern Java](https://github.com/winterbe/java8-tutorial)
     * Quick reference for all the new Java 8 features and how they can be used. 
-* [RxMarbles](http://rxmarbles.com)
-    * Animated graphic tutorial on RxObservable operations (see RxJava).
-    * Helps visualize each function and the outcomes.
