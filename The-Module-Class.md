@@ -66,6 +66,15 @@ The ```viewContext()``` will allow us to display changes in the model prompted b
 this.viewContext.ifExists((view)-> {
      // do something
    }).OrElse() -> {
-     // do something else
+       Notification notification = new Notification.Builder(this)
+          .setSmallIcon(R.mipmap.ic_launcher)
+          .setContentTitle(getString(R.string.app_name))
+          .setAutoCancel(true)
+          .setPriority(Notification.PRIORITY_MAX)
+          .setDefaults(Notification.DEFAULT_VIBRATE)
+          .setContentIntent(pendingIntent)
+          .setContentText(text)
+          .build();
+       getNotificationManager().notify(NOTIFICATION_ID, notification);
    });
 ```
