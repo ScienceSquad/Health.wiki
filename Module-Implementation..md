@@ -54,7 +54,7 @@ Dispatcher.UTILITY.run(() -> {
     // Now update the UI and inform the user.
     Dispatcher.UI.run(() -> {
         this.viewContext().ifExists((view) -> {
-            view.makeToast("Your new puppy was saved successfully!").show();
+            view.makeToast("Your new puppy was saved successfully!").show(); // <-- updates the View 
         });
     });
 });
